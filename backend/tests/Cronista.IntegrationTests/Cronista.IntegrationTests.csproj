@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Cronista.Api\Cronista.Api.csproj" />
     <ProjectReference Include="..\..\src\Cronista.Datos\Cronista.Datos.csproj" />
     <ProjectReference Include="..\..\src\Cronista.Trabajador\Cronista.Trabajador.csproj" />
   </ItemGroup>

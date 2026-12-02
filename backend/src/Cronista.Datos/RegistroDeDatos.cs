@@ -1,8 +1,11 @@
 using Cronista.Core.Ejecuciones;
 using Cronista.Core.Manejadores;
 using Cronista.Datos.Cola;
+using Cronista.Datos.Lectura;
 using Cronista.Datos.Manejadores;
 using Cronista.Datos.Modelo;
+using Cronista.Datos.Siembra;
+using Cronista.Datos.Tareas;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -25,6 +28,14 @@ public static class RegistroDeDatos
         servicios.AddSingleton<IPlanificacion, PlanificacionPostgres>();
         servicios.AddSingleton<IRegistroDeTrabajadores, RegistroDeTrabajadoresPostgres>();
         servicios.AddSingleton<IManejadorDeTarea, ManejadorPurga>();
+
+        // Lo que usa la API (el trabajador no lo pide, así que no cuesta nada tenerlo registrado).
+        servicios.AddOptions<OpcionesDeDatos>();
+        servicios.AddScoped<RepositorioDeTareas>();
+        servicios.AddScoped<ConsultasDeEjecuciones>();
+        servicios.AddSingleton<AccionesDeEjecuciones>();
+        servicios.AddSingleton<LectorDelPanel>();
+        servicios.AddSingleton<Sembrador>();
         return servicios;
     }
 }

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Cronista.Api/Cronista.Api.csproj" />
     <Project Path="src/Cronista.Core/Cronista.Core.csproj" />
     <Project Path="src/Cronista.Datos/Cronista.Datos.csproj" />
     <Project Path="src/Cronista.Trabajador/Cronista.Trabajador.csproj" />
