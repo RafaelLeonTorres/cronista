@@ -142,4 +142,90 @@ describe('ServicioDeEventos', () => {
     servicio.detener();
     expect(fuentes[1]!.cerrada).toBe(true);
   });
+
+  describe('con la pestaña oculta', () => {
+    const ocultar = (oculta: boolean) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => oculta });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+
+    // Quita lo que se definió en el documento y deja la propiedad «hidden» de jsdom.
+    afterEach(() => delete (document as unknown as Record<string, unknown>)['hidden']);
+
+    it('suelta la conexión cuando lleva un minuto oculta, para no gastar una de las seis que el navegador permite por servidor', () => {
+      servicio.iniciar();
+      fuentes[0]!.emitir('listo');
+
+      ocultar(true);
+      vi.advanceTimersByTime(59_999);
+      expect(fuentes[0]!.cerrada).toBe(false);
+      vi.advanceTimersByTime(1);
+
+      expect(fuentes[0]!.cerrada).toBe(true);
+      expect(fuentes).toHaveLength(1);
+    });
+
+    it('si vuelve a verse antes del minuto no pasa nada', () => {
+      servicio.iniciar();
+      fuentes[0]!.emitir('listo');
+
+      ocultar(true);
+      vi.advanceTimersByTime(30_000);
+      ocultar(false);
+      vi.advanceTimersByTime(120_000);
+
+      expect(fuentes[0]!.cerrada).toBe(false);
+      expect(fuentes).toHaveLength(1);
+      expect(recibidos).toEqual([]);
+    });
+
+    it('al volver a verse reabre la conexión y avisa «reconectado»: las pantallas leen todo, porque se perdieron los avisos', () => {
+      servicio.iniciar();
+      fuentes[0]!.emitir('listo');
+      ocultar(true);
+      vi.advanceTimersByTime(60_000);
+
+      ocultar(false);
+      expect(fuentes).toHaveLength(2);
+      expect(servicio.estado()).toBe('reconectando');
+      fuentes[1]!.emitir('listo');
+
+      expect(servicio.estado()).toBe('conectado');
+      expect(recibidos).toEqual([{ tipo: 'reconectado' }]);
+    });
+
+    it('las veces que se oculta y se ve sin pasar el minuto no acumulan temporizadores', () => {
+      servicio.iniciar();
+      fuentes[0]!.emitir('listo');
+
+      for (let i = 0; i < 5; i++) {
+        ocultar(true);
+        vi.advanceTimersByTime(20_000);
+        ocultar(false);
+      }
+
+      vi.advanceTimersByTime(120_000);
+      expect(fuentes[0]!.cerrada).toBe(false);
+    });
+
+    it('sin conexión abierta (no se inició) ocultar la pestaña no hace nada', () => {
+      ocultar(true);
+      vi.advanceTimersByTime(120_000);
+      ocultar(false);
+
+      expect(fuentes).toHaveLength(0);
+    });
+
+    it('si se detuvo el servicio, volver a ver la pestaña no lo reabre', () => {
+      servicio.iniciar();
+      fuentes[0]!.emitir('listo');
+      ocultar(true);
+      vi.advanceTimersByTime(60_000);
+      servicio.detener();
+
+      ocultar(false);
+
+      expect(fuentes).toHaveLength(1);
+    });
+  });
 });

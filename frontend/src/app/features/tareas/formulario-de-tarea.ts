@@ -473,6 +473,11 @@ function iguales<T>(a: T, b: T): boolean {
       font-size: 0.95rem;
     }
 
+    /* El texto que sigue a una rejilla de campos (el resumen de los reintentos) no se pega a la ayuda del último. */
+    .rejilla + .nota {
+      margin-top: 12px;
+    }
+
     .problemas {
       padding: 16px;
       border: 1px solid currentColor;
@@ -572,6 +577,7 @@ function iguales<T>(a: T, b: T): boolean {
     }
 
     .tabla {
+      max-width: 40rem;
       margin-top: 4px;
     }
 

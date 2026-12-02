@@ -1,7 +1,8 @@
 .indicadores {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  // Seis indicadores: a 1200 px caben en una fila.
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
 }
 
 .indicador {

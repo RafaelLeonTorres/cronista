@@ -247,6 +247,56 @@ public class SembradoApiPruebas(ServidorPostgres servidor)
     }
 
     [Fact]
+    public async Task Con_el_historial_de_ejemplo_el_panel_no_arranca_vacio_y_reiniciar_la_API_no_lo_duplica()
+    {
+        var escenario = await servidor.CrearEscenarioAsync();
+        var conHistorial = new Dictionary<string, string> { ["Datos:HistorialDeEjemplo"] = "true" };
+        int total;
+        await using (var primera = await ApiDePrueba.CrearAsync(servidor, sembrarEjemplos: true, ajustes: conHistorial, escenario: escenario))
+        {
+            var ejecuciones = await primera.GetJsonAsync("/api/ejecuciones?tamano=1");
+            total = (int)ejecuciones["total"]!;
+            Assert.InRange(total, 1_000, 1_200);
+            Assert.Equal("ejemplo", (string?)ejecuciones["elementos"]![0]!["origen"]);
+
+            // La semana se nota en el resumen y en la gráfica: casi todo salió bien, y hay fallos de las tareas que fallan a propósito.
+            var resumen = await primera.GetJsonAsync("/api/panel/resumen?horas=168");
+            Assert.True((int)resumen["exitosas"]! > 800);
+            Assert.True((int)resumen["fallidas"]! > 50);
+            Assert.True((double)resumen["porcentajeDeExito"]! is > 90 and < 100);
+            var serie = await primera.GetJsonAsync("/api/panel/serie?horas=168");
+            // Con siete días las franjas son de seis horas: 28 (o 29, si la primera queda cortada), casi todas con ejecuciones.
+            var puntos = serie["puntos"]!.AsArray();
+            Assert.InRange(puntos.Count, 28, 29);
+            Assert.True(puntos.Count(p => (int)p!["exitosas"]! > 0) >= 27);
+
+            // Una ejecución que se reintentó se ve completa: tres intentos, los dos primeros fallidos, con su salida.
+            var inestable = (await primera.GetJsonAsync("/api/tareas?q=inestable"))["elementos"]![0]!["id"];
+            var ultima = (await primera.GetJsonAsync($"/api/ejecuciones?tareaId={inestable}&tamano=1"))["elementos"]![0]!["id"];
+            var detalle = await primera.GetJsonAsync($"/api/ejecuciones/{ultima}");
+            Assert.Equal(["fallido", "fallido", "exitoso"], detalle["intentos"]!.AsArray().Select(i => (string)i!["estado"]!).ToArray());
+            Assert.Contains("Respuesta 503 Service Unavailable", (string)detalle["intentos"]![0]!["salida"]!);
+            Assert.False((bool)detalle["puedeReintentar"]!);
+
+            // El historial de ejemplo no estorba a lo que sigue: cada tarea conserva su próxima hora.
+            var tareas = await primera.GetJsonAsync("/api/tareas?tamano=100");
+            Assert.All(tareas["elementos"]!.AsArray(), t => Assert.NotNull(t!["proximaEjecucion"]));
+        }
+
+        await using var segunda = await ApiDePrueba.CrearAsync(servidor, sembrarEjemplos: true, ajustes: conHistorial, escenario: escenario);
+        Assert.Equal(total, (int)(await segunda.GetJsonAsync("/api/ejecuciones?tamano=1"))["total"]!);
+        await escenario.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Sin_el_historial_de_ejemplo_la_base_arranca_sin_ejecuciones()
+    {
+        await using var api = await ApiDePrueba.CrearAsync(servidor, sembrarEjemplos: true);
+
+        Assert.Equal(0, (int)(await api.GetJsonAsync("/api/ejecuciones"))["total"]!);
+    }
+
+    [Fact]
     public async Task Dos_APIs_que_arrancan_a_la_vez_sobre_una_base_vacia_la_siembran_una_sola_vez()
     {
         var escenario = await servidor.CrearEscenarioAsync();

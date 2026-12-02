@@ -12,6 +12,13 @@ namespace Cronista.Datos.Siembra;
 /// </summary>
 public static class EjemplosDeTareas
 {
+    public const string NombreDelLatido = "Latido del servicio";
+    public const string NombreDelServicioInestable = "Servicio inestable";
+    public const string NombreDelServicioConLimite = "Servicio con límite de uso";
+    public const string NombreDelCobroRechazado = "Cobro rechazado";
+    public const string NombreDeFallaYSeRecupera = "Falla y se recupera";
+    public const string NombreDeLaSincronizacionLenta = "Sincronización lenta";
+    public const string NombreDelReporteNocturno = "Reporte nocturno de ventas";
     public const string NombreDeLaPurga = "Limpieza del historial";
 
     /// <param name="urlDeLaPractica">La dirección del servicio de práctica, sin la barra final.</param>
@@ -21,35 +28,35 @@ public static class EjemplosDeTareas
         return
         [
             (Http(
-                "Latido del servicio",
+                NombreDelLatido,
                 "Cada minuto pregunta si el servicio de práctica responde. Siempre sale bien.",
                 practica + "/ok",
                 new ProgramacionIntervalo(60),
                 new PoliticaDeReintentos(3, EstrategiaDeEspera.Fija, 5, 2, 30, TipoDeJitter.Ninguno)), false),
 
             (Http(
-                "Servicio inestable",
+                NombreDelServicioInestable,
                 "El servicio falla las dos primeras veces de cada ejecución y a la tercera responde: se ve la espera que crece y el éxito después de reintentar.",
                 practica + "/inestable?clave={{ejecucion}}&fallos=2",
                 new ProgramacionCron("*/2 * * * *"),
                 new PoliticaDeReintentos(5, EstrategiaDeEspera.Exponencial, 5, 2, 60, TipoDeJitter.Completo)), false),
 
             (Http(
-                "Servicio con límite de uso",
+                NombreDelServicioConLimite,
                 "El servicio contesta 429 con Retry-After la primera vez: el reintento espera lo que pidió el servidor, no lo que diría la política.",
                 practica + "/limitado?clave={{ejecucion}}",
                 new ProgramacionCron("*/6 * * * *"),
                 new PoliticaDeReintentos(3, EstrategiaDeEspera.Exponencial, 5, 2, 60, TipoDeJitter.Ninguno)), false),
 
             (Http(
-                "Cobro rechazado",
+                NombreDelCobroRechazado,
                 "El servicio contesta 422: un error que se repetiría igual. La ejecución queda fallida en el primer intento, sin gastar los demás.",
                 practica + "/permanente",
                 new ProgramacionCron("*/7 * * * *"),
                 new PoliticaDeReintentos(4, EstrategiaDeEspera.Exponencial, 5, 2, 60, TipoDeJitter.Completo)), false),
 
             (Personalizada(
-                "Falla y se recupera",
+                NombreDeFallaYSeRecupera,
                 "Falla controlada: los dos primeros intentos fallan y el tercero sale bien. La espera entre intentos crece en pasos iguales.",
                 "falla",
                 JsonSerializer.SerializeToElement(new { fallosAntesDeExito = 2, tipo = "transitorio", duracionMs = 400 }),
@@ -58,7 +65,7 @@ public static class EjemplosDeTareas
                 tiempoLimiteSegundos: 60), false),
 
             (Personalizada(
-                "Sincronización lenta",
+                NombreDeLaSincronizacionLenta,
                 "Tarda 45 segundos con un tiempo límite de 20: cada intento se corta, y después de tres la ejecución queda fallida.",
                 "espera",
                 JsonSerializer.SerializeToElement(new { segundos = 45 }),
@@ -67,7 +74,7 @@ public static class EjemplosDeTareas
                 tiempoLimiteSegundos: 20), false),
 
             (Personalizada(
-                "Reporte nocturno de ventas",
+                NombreDelReporteNocturno,
                 "Corre todos los días a las 2:00, hora de la Ciudad de México. Tarda unos segundos.",
                 "espera",
                 JsonSerializer.SerializeToElement(new { segundos = 8 }),

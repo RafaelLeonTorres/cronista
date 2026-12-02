@@ -88,9 +88,10 @@ public sealed class Sembrador(
         var ejemplos = EjemplosDeTareas.Crear(configuracion.UrlDeLaPractica)
             .Where(ejemplo => configuracion.SembrarEjemplos || ejemplo.EsDelSistema)
             .ToList();
+        var tareas = new List<TareaEntidad>();
         foreach (var (definicion, esDelSistema) in ejemplos)
         {
-            db.Tareas.Add(new TareaEntidad
+            tareas.Add(new TareaEntidad
             {
                 Id = Guid.CreateVersion7(),
                 Nombre = definicion.Nombre,
@@ -111,7 +112,15 @@ public sealed class Sembrador(
             });
         }
 
+        db.Tareas.AddRange(tareas);
+
+        // Solo con las tareas de ejemplo: el historial inventado es el de ellas.
+        var historial = configuracion.HistorialDeEjemplo && configuracion.SembrarEjemplos
+            ? HistorialDeEjemplo.Crear(tareas, ahora, configuracion.UrlDeLaPractica)
+            : [];
+        db.Ejecuciones.AddRange(historial);
+
         await db.SaveChangesAsync(cancelacion);
-        registro.LogInformation("Se crearon {Cantidad} tareas de ejemplo", ejemplos.Count);
+        registro.LogInformation("Se crearon {Cantidad} tareas de ejemplo y {Historial} ejecuciones de historial de ejemplo", ejemplos.Count, historial.Count);
     }
 }
