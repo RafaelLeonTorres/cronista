@@ -1,0 +1,153 @@
+<div class="pagina">
+  <div class="encabezado-de-pagina">
+    <div>
+      <h1>Resumen</h1>
+      <p>Lo que corrió, lo que falló y lo que está esperando.</p>
+    </div>
+    <div class="segmentado" role="group" aria-label="Periodo que se resume">
+      @for (rango of rangos; track rango.horas) {
+        <button type="button" [attr.aria-pressed]="horas() === rango.horas" (click)="cambiarHoras(rango.horas)">
+          {{ rango.texto }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (error(); as fallo) {
+    <div class="alerta error" role="alert">
+      <mat-icon svgIcon="error" aria-hidden="true" />
+      <div>
+        <p><strong>{{ fallo.titulo }}</strong></p>
+        @if (fallo.detalle) {
+          <p>{{ fallo.detalle }}</p>
+        }
+        <button matButton="outlined" type="button" (click)="cargar()">Reintentar</button>
+      </div>
+    </div>
+  }
+
+  @if (sinTrabajadores()) {
+    <div class="alerta aviso" role="status">
+      <mat-icon svgIcon="advertencia" aria-hidden="true" />
+      <p>
+        <strong>No hay ningún trabajador activo.</strong> Las ejecuciones se acumulan en la cola hasta que vuelva uno
+        (<code>docker compose ps</code> dice si están corriendo).
+      </p>
+    </div>
+  }
+
+  @if (cargando() && !resumen()) {
+    <p class="vacio" role="status" aria-busy="true">Cargando…</p>
+  }
+
+  @if (resumen()) {
+    <section class="indicadores" aria-label="Indicadores">
+      @for (indicador of indicadores(); track indicador.clave) {
+        <article class="indicador" [class]="'indicador ' + indicador.clase">
+          <h2>
+            <mat-icon [svgIcon]="indicador.icono" aria-hidden="true" />
+            {{ indicador.etiqueta }}
+          </h2>
+          <p class="valor">{{ indicador.valor }}</p>
+          <p class="detalle">{{ indicador.detalle }}</p>
+        </article>
+      }
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-serie">
+      <h2 id="titulo-serie">Ejecuciones por franja de tiempo</h2>
+      <app-grafica-por-franja [serie]="serie()" />
+    </section>
+
+    <div class="columnas">
+      <section class="tarjeta" aria-labelledby="titulo-ahora">
+        <h2 id="titulo-ahora">Ahora</h2>
+        @if (activasOrdenadas().length === 0) {
+          <p class="vacio">No hay ejecuciones activas.</p>
+        } @else {
+          <ul class="lista">
+            @for (ejecucion of activasOrdenadas(); track ejecucion.id) {
+              <li>
+                <app-estado [estado]="ejecucion.estado" />
+                <a class="nombre" [routerLink]="['/ejecuciones', ejecucion.id]">{{ ejecucion.tareaNombre }}</a>
+                <span class="detalle-de-fila">
+                  Intento {{ ejecucion.intentosHechos }} de {{ ejecucion.intentosMaximos }}
+                  @switch (ejecucion.estado) {
+                    @case ('esperando_reintento') {
+                      · siguiente en <span class="mono">{{ cuenta(ejecucion.disponibleDesde) }}</span>
+                    }
+                    @case ('en_curso') {
+                      · empezó {{ relativo(ejecucion.iniciadaEn) }}
+                    }
+                    @default {
+                      · en cola desde {{ relativo(ejecucion.creadaEn) }}
+                    }
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="tarjeta" aria-labelledby="titulo-proximas">
+        <h2 id="titulo-proximas">Lo que viene</h2>
+        @if (proximas().length === 0) {
+          <p class="vacio">Ninguna tarea tiene una próxima ejecución.</p>
+        } @else {
+          <ul class="lista">
+            @for (proxima of proximas(); track proxima.tareaId) {
+              <li>
+                <a class="nombre" [routerLink]="['/tareas', proxima.tareaId]">{{ proxima.nombre }}</a>
+                <span class="detalle-de-fila" [attr.title]="completa(proxima.proximaEjecucion)">
+                  {{ relativo(proxima.proximaEjecucion) }} · <span class="chip">{{ proxima.tipo }}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="tarjeta" aria-labelledby="titulo-fallidas">
+        <h2 id="titulo-fallidas">Lo último que falló</h2>
+        @if (fallidas().length === 0) {
+          <p class="vacio">Nada ha fallado.</p>
+        } @else {
+          <ul class="lista">
+            @for (ejecucion of fallidas(); track ejecucion.id) {
+              <li class="con-mensaje">
+                <a class="nombre" [routerLink]="['/ejecuciones', ejecucion.id]">{{ ejecucion.tareaNombre }}</a>
+                <span class="detalle-de-fila" [attr.title]="completa(ejecucion.terminadaEn)">{{ relativo(ejecucion.terminadaEn) }}</span>
+                @if (ejecucion.mensaje) {
+                  <span class="mensaje">{{ ejecucion.mensaje }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="tarjeta" aria-labelledby="titulo-trabajadores">
+        <h2 id="titulo-trabajadores">Trabajadores</h2>
+        @if (trabajadores().length === 0) {
+          <p class="vacio">Ningún trabajador ha latido en las últimas 24 horas.</p>
+        } @else {
+          <ul class="lista">
+            @for (trabajador of trabajadores(); track trabajador.id) {
+              @let estado = estadoDelTrabajador(trabajador);
+              <li class="con-mensaje">
+                <span [class]="'estado ' + estado.clase">
+                  <mat-icon [svgIcon]="estado.icono" aria-hidden="true" />{{ estado.texto }}
+                </span>
+                <span class="nombre mono">{{ trabajador.id }}</span>
+                <span class="detalle-de-fila">
+                  {{ trabajador.enCurso }} de {{ trabajador.capacidad }} en curso · último latido {{ relativo(trabajador.ultimoLatido) }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+</div>

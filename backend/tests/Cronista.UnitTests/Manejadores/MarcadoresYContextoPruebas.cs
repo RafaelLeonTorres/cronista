@@ -85,7 +85,7 @@ public class ContextoDeEjecucionPruebas
         reloj.Advance(TimeSpan.FromSeconds(2));
         contexto.Registrar("Termina");
 
-        Assert.Equal("12:30:15.250 Empieza\n12:30:17.250 Termina\n", contexto.Salida);
+        Assert.Equal("12:30:15.250Z Empieza\n12:30:17.250Z Termina\n", contexto.Salida);
     }
 
     [Fact]

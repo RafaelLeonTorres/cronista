@@ -59,7 +59,10 @@ public sealed class ContextoDeEjecucion
         }
     }
 
-    /// <summary>Anota una línea en la salida del intento, con la hora. Pasado el tope (16,000 caracteres) se descarta lo demás.</summary>
+    /// <summary>
+    /// Anota una línea en la salida del intento, con la hora en UTC (con la «Z» al final, para que no se confunda con la hora de
+    /// quien mira la pantalla). Pasado el tope (16,000 caracteres) se descarta lo demás.
+    /// </summary>
     public void Registrar(string mensaje)
     {
         lock (_candado)
@@ -69,7 +72,7 @@ public sealed class ContextoDeEjecucion
                 return;
             }
 
-            var hora = Reloj.GetUtcNow().ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
+            var hora = Reloj.GetUtcNow().ToString("HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
             var linea = mensaje.Length > LineaMaximaCaracteres ? mensaje[..LineaMaximaCaracteres] + "…" : mensaje;
             var texto = $"{hora} {linea}\n";
             if (_salida.Length + texto.Length > SalidaMaximaCaracteres)

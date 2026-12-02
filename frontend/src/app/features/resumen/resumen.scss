@@ -1,0 +1,138 @@
+.indicadores {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+}
+
+.indicador {
+  padding: 14px 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-medium);
+  background-color: var(--sitio-surface);
+
+  h2 {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    color: var(--sitio-ink-2);
+    font: var(--mat-sys-title-small);
+    font-weight: 700;
+
+    mat-icon {
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+  }
+
+  .valor {
+    margin: 6px 0 2px;
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+
+  .detalle {
+    margin: 0;
+    color: var(--sitio-ink-2);
+    font-size: 0.88rem;
+  }
+
+  // El ícono y la franja de arriba llevan el color del estado; el número, el de la tinta.
+  border-top: 4px solid var(--sitio-line);
+
+  &.en-curso {
+    border-top-color: var(--estado-en-curso);
+
+    h2 mat-icon {
+      color: var(--estado-en-curso);
+    }
+  }
+
+  &.pendiente {
+    border-top-color: var(--estado-pendiente);
+
+    h2 mat-icon {
+      color: var(--estado-pendiente);
+    }
+  }
+
+  &.reintento {
+    border-top-color: var(--estado-reintento);
+
+    h2 mat-icon {
+      color: var(--estado-reintento);
+    }
+  }
+
+  &.fallida {
+    border-top-color: var(--estado-fallida);
+
+    h2 mat-icon {
+      color: var(--estado-fallida);
+    }
+  }
+
+  &.exitosa {
+    border-top-color: var(--estado-exitosa);
+
+    h2 mat-icon {
+      color: var(--estado-exitosa);
+    }
+  }
+}
+
+.columnas {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.lista {
+  display: grid;
+  // Sin esto la columna crece hasta el largo de un mensaje sin cortes y ensancha la tarjeta y la página.
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--sitio-line);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .nombre {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .detalle-de-fila {
+    color: var(--sitio-ink-2);
+    font-size: 0.88rem;
+  }
+
+  .con-mensaje .mensaje {
+    flex: 1 1 100%;
+    min-width: 0;
+    color: var(--sitio-ink-2);
+    font-size: 0.88rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
