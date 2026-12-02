@@ -136,7 +136,7 @@ public class PlanificacionPruebas(ServidorPostgres servidor) : IAsyncLifetime
 
         var ejecuciones = await _escenario.EjecucionesDeAsync(tarea.Id);
         var omitida = Assert.Single(ejecuciones, e => e.Estado == EstadoDeEjecucion.Omitida);
-        Assert.Equal("La ejecución anterior sigue activa.", omitida.Mensaje);
+        Assert.Equal("La ejecución anterior sigue activa.", omitida.Nota);
         Assert.Equal(Escenario.Inicio, omitida.ProgramadaPara);
         Assert.NotNull(omitida.TerminadaEn);
         Assert.Equal(Escenario.Inicio.AddMinutes(5), (await _escenario.LeerTareaAsync(tarea.Id)).ProximaEjecucion);
@@ -166,7 +166,8 @@ public class PlanificacionPruebas(ServidorPostgres servidor) : IAsyncLifetime
         var ejecucion = Assert.Single(await _escenario.EjecucionesDeAsync(tarea.Id));
         Assert.Equal(EstadoDeEjecucion.Pendiente, ejecucion.Estado);
         Assert.Equal(Escenario.Inicio, ejecucion.ProgramadaPara);
-        Assert.Equal("Se ejecuta con retraso: el servicio estuvo detenido. Se saltaron 4 ocurrencias más.", ejecucion.Mensaje);
+        Assert.Equal("Se ejecuta con retraso: el servicio estuvo detenido. Se saltaron 4 ocurrencias más.", ejecucion.Nota);
+        Assert.Null(ejecucion.Mensaje);
         Assert.Equal(Escenario.Inicio.AddMinutes(25), (await _escenario.LeerTareaAsync(tarea.Id)).ProximaEjecucion);
     }
 
@@ -181,7 +182,7 @@ public class PlanificacionPruebas(ServidorPostgres servidor) : IAsyncLifetime
 
         var ejecucion = Assert.Single(await _escenario.EjecucionesDeAsync(tarea.Id));
         Assert.Equal(EstadoDeEjecucion.Omitida, ejecucion.Estado);
-        Assert.Equal("El servicio estuvo detenido: se omitieron 5 ocurrencias.", ejecucion.Mensaje);
+        Assert.Equal("El servicio estuvo detenido: se omitieron 5 ocurrencias.", ejecucion.Nota);
         Assert.Empty(await _escenario.ReclamarAsync("trabajador-a", 10));
     }
 

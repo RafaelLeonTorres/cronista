@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Cronista.Core\Cronista.Core.csproj" />
+    <ProjectReference Include="..\..\src\Cronista.Trabajador\Cronista.Trabajador.csproj" />
   </ItemGroup>
 
 </Project>

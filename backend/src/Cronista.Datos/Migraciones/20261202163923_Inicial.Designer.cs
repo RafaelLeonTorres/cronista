@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cronista.Datos.Migraciones;
 
 [DbContext(typeof(CronistaDbContext))]
-[Migration("20261202160352_Inicial")]
-partial class _20261202160352_Inicial
+[Migration("20261202163923_Inicial")]
+partial class _20261202163923_Inicial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -76,6 +76,11 @@ partial class _20261202160352_Inicial
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)")
                     .HasColumnName("mensaje");
+
+                b.Property<string>("Nota")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("nota");
 
                 b.Property<string>("Origen")
                     .IsRequired()

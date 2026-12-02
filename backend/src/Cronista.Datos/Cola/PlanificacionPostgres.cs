@@ -33,10 +33,10 @@ public sealed class PlanificacionPostgres(NpgsqlDataSource datos, ILogger<Planif
     private const string SqlCrearEjecucion = """
         INSERT INTO ejecuciones (id, tarea_id, programada_para, origen, estado, intentos_hechos, fallos, intentos_maximos,
                                  disponible_desde, tipo, parametros, reintentos, tiempo_limite_segundos, creada_en,
-                                 terminada_en, mensaje)
+                                 terminada_en, nota)
         SELECT @id, t.id, @programada, 'programada', @estado, 0, 0, @intentos_maximos,
                @ahora, t.tipo, t.parametros, t.reintentos, t.tiempo_limite_segundos, @ahora,
-               @terminada, @mensaje
+               @terminada, @nota
         FROM tareas t
         WHERE t.id = @tarea
         ON CONFLICT (tarea_id, programada_para) WHERE origen = 'programada' DO NOTHING
@@ -110,7 +110,7 @@ public sealed class PlanificacionPostgres(NpgsqlDataSource datos, ILogger<Planif
                 comando.Parametro("intentos_maximos", NpgsqlDbType.Integer, intentosMaximos);
                 comando.Parametro("ahora", NpgsqlDbType.TimestampTz, ahora);
                 comando.Parametro("terminada", NpgsqlDbType.TimestampTz, ocurrencia.Omitida ? ahora : null);
-                comando.Parametro("mensaje", NpgsqlDbType.Text, ocurrencia.Mensaje);
+                comando.Parametro("nota", NpgsqlDbType.Text, ocurrencia.Mensaje.Truncar(2_000));
                 await comando.ExecuteNonQueryAsync(cancelacion);
             }
 

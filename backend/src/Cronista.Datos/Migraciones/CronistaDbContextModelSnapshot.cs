@@ -17,7 +17,7 @@ partial class CronistaDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202160352_Inicial";
+    public override string LastMigrationId => "20261202163923_Inicial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -78,6 +78,11 @@ partial class CronistaDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(2000)
                     .HasColumnType("character varying(2000)")
                     .HasColumnName("mensaje");
+
+                b.Property<string>("Nota")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("nota");
 
                 b.Property<string>("Origen")
                     .IsRequired()

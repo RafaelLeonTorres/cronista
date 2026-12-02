@@ -98,8 +98,14 @@ public sealed class EjecucionEntidad
 
     public DateTimeOffset? TerminadaEn { get; set; }
 
-    /// <summary>El último error, o el motivo de una omisión o una nota ("se ejecuta con retraso").</summary>
+    /// <summary>El último error (o lo que pasó con la ejecución: "Se canceló"). Una ejecución que termina bien lo borra.</summary>
     public string? Mensaje { get; set; }
+
+    /// <summary>
+    /// Lo que dejó dicho el planificador al crearla: por qué se omitió ("La ejecución anterior sigue activa.") o que se
+    /// ejecuta con retraso. No cambia después, ni cuando la ejecución termina bien.
+    /// </summary>
+    public string? Nota { get; set; }
 
     public List<IntentoEntidad> Intentos { get; set; } = [];
 }

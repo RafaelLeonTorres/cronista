@@ -74,6 +74,7 @@ public sealed partial class CronistaDbContext(DbContextOptions<CronistaDbContext
             ejecucion.Property(e => e.Parametros).HasColumnType("jsonb");
             ejecucion.Property(e => e.Reintentos).HasColumnType("jsonb").HasConversion(Json<PoliticaDeReintentos>());
             ejecucion.Property(e => e.Mensaje).HasMaxLength(2_000);
+            ejecucion.Property(e => e.Nota).HasMaxLength(2_000);
 
             ejecucion.HasOne(e => e.Tarea).WithMany(t => t.Ejecuciones).HasForeignKey(e => e.TareaId).OnDelete(DeleteBehavior.Cascade);
 

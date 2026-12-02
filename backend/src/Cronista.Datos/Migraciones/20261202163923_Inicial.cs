@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Cronista.Datos.Migraciones;
 
 /// <inheritdoc />
-public partial class _20261202160352_Inicial : Migration
+public partial class _20261202163923_Inicial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -80,7 +80,8 @@ public partial class _20261202160352_Inicial : Migration
                 creada_en = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 iniciada_en = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                 terminada_en = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                mensaje = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true)
+                mensaje = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                nota = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true)
             },
             constraints: table =>
             {
