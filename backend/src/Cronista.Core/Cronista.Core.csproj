@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- El núcleo: programaciones, política de reintentos, estados, manejadores de tareas y guardia contra SSRF.
+       Su único paquete es Cronos (cron con zonas horarias y horario de verano): la base de datos, el trabajador y la API
+       son capas encima. -->
+  <PropertyGroup>
+    <RootNamespace>Cronista.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cronista.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Cronos" Version="0.13.0" />
+  </ItemGroup>
+
+</Project>

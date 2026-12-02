@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cronista.Api/Cronista.Api.csproj" />
+    <Project Path="src/Cronista.Core/Cronista.Core.csproj" />
+    <Project Path="src/Cronista.Datos/Cronista.Datos.csproj" />
+    <Project Path="src/Cronista.Trabajador/Cronista.Trabajador.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cronista.IntegrationTests/Cronista.IntegrationTests.csproj" />
+    <Project Path="tests/Cronista.UnitTests/Cronista.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- La API del panel: tareas, ejecuciones, indicadores y eventos en vivo. No ejecuta nada: eso es del trabajador. -->
+  <PropertyGroup>
+    <RootNamespace>Cronista.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cronista.Core\Cronista.Core.csproj" />
+    <ProjectReference Include="..\Cronista.Datos\Cronista.Datos.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cronista.IntegrationTests" />
+    <InternalsVisibleTo Include="Cronista.UnitTests" />
+  </ItemGroup>
+
+</Project>

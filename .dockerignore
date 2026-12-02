@@ -1,0 +1,14 @@
+# Contexto de construcción del backend (la raíz del repositorio): solo hace falta backend/src y global.json.
+# La web se construye con su propio contexto (frontend/) y su propio .dockerignore.
+**/bin
+**/obj
+**/node_modules
+**/TestResults
+.git
+.github
+.vs
+.env
+backend/tests
+docs
+frontend
+scripts

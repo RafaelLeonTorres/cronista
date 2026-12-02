@@ -122,8 +122,8 @@ Cronista/
 
 | Tabla | Para qué |
 |---|---|
-| `tareas` | La definición: nombre, tipo y parámetros (jsonb), programación (jsonb), política de reintentos (jsonb), traslape, ocurrencias perdidas, tiempo límite, activa o pausada y `proxima_ejecucion`. `xmin` hace de control de versión |
-| `ejecuciones` | Una ocurrencia de una tarea: estado, `programada_para`, origen, intentos hechos y fallos, intentos máximos, `disponible_desde`, el arrendamiento (`trabajador_id`, `arrendada_hasta`), una copia de lo que hay que correr (tipo, parámetros, política y tiempo límite) y el último mensaje |
+| `tareas` | La definición: nombre, tipo y parámetros (jsonb), programación (jsonb), política de reintentos (jsonb), traslape, ocurrencias perdidas, tiempo límite, activa o pausada y `proxima_ejecucion`. `version` (un entero que solo cambia cuando una persona edita la tarea) controla las ediciones simultáneas; `xmin` no sirve para eso, porque el planificador también actualiza la fila |
+| `ejecuciones` | Una ocurrencia de una tarea: estado, `programada_para`, origen, intentos hechos y fallos, intentos máximos, `disponible_desde`, el arrendamiento (`trabajador_id`, `arrendada_hasta`), una copia de lo que hay que correr (tipo, parámetros, política y tiempo límite), el último error (`mensaje`) y una nota del planificador (`nota`: por qué se omitió, o que se ejecuta con retraso) que no cambia cuando la ejecución termina |
 | `intentos` | Cada vez que se corrió una ejecución: número, inicio, fin, estado, duración, trabajador, error y salida (hasta 16 KB) |
 | `trabajadores` | Cada instancia: nombre, inicio, último latido, capacidad, ejecuciones en curso y cuándo se detuvo |
 
@@ -281,7 +281,7 @@ Errores con `ProblemDetails` en español: 400 con los errores por campo (`reinte
 | `/historial` | **Historial.** Todas las ejecuciones, con filtros por estado, tarea y fechas |
 | `/ejecuciones/:id` | **Una ejecución.** La línea de tiempo de sus intentos: resultado, error, salida y la espera hasta el siguiente; cancelar, reintentar y reintentar ahora |
 
-Prácticas, las mismas que en Reporteador, Mediateca y Comprobante: componentes standalone, signals, `@if` y `@for`, rutas con carga diferida, Angular Material (Material 3) con claro u oscuro, Signal Forms, la identidad visual de mi sitio (morado y Atkinson Hyperlegible) y diseño adaptable. El estado de una ejecución no se comunica solo con el color: lleva texto e ícono. Las gráficas son SVG propios con su tabla de datos para lectores de pantalla. Una conexión SSE que se cae se reabre sola y, al reabrir, el panel vuelve a leer todo; los avisos solo dicen "algo cambió", nunca llevan datos.
+Prácticas, las mismas que en Reporteador, Mediateca y Comprobante: componentes standalone, signals, `@if` y `@for`, rutas con carga diferida, Angular Material (Material 3) con claro u oscuro, Signal Forms, la identidad visual de mi sitio (morado y Atkinson Hyperlegible) y diseño adaptable. El estado de una ejecución no se comunica solo con el color: lleva texto e ícono. Las gráficas son SVG propios con su tabla de datos para lectores de pantalla. Una conexión SSE que se cae se reabre sola y, al reabrir, el panel vuelve a leer todo (una pestaña que lleva un minuto oculta suelta la suya y la reabre al volver a verse); los avisos solo dicen "algo cambió", nunca llevan datos.
 
 ---
 
@@ -349,44 +349,44 @@ En Docker, los puertos, la contraseña y el número de trabajadores se cambian c
 
 Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `implementacion`, que sale de `main`, y se une con un pull request.
 
-**Dónde vamos (2 de diciembre de 2026).** El plan, la licencia y la configuración, en `main`. Falta todo lo demás.
+**Dónde vamos (2 de diciembre de 2026).** El plan, la licencia y la configuración, en `main`. En `implementacion`, las fases 1 y 2: el núcleo, con 327 pruebas unitarias (el horario de verano de Nueva York y Madrid incluido), y los datos, con 61 pruebas contra un PostgreSQL 18 real (carreras entre planificadores y entre trabajadores, un trabajador "zombi" que no puede escribir y la recuperación de arrendamientos vencidos). Después, la fase 3: el trabajador (planificador, ejecutor con latido, tiempo límite y cancelación, recuperador, apagado ordenado y `/salud`), con 41 pruebas unitarias más contra una cola en memoria y 12 de integración (reintentos de punta a punta, un trabajador que muere a media ejecución y otro que la recupera, apagado ordenado, el trabajador arrancado como en producción). Después, la fase 4: la API (tareas con control de versión, ejecuciones y sus acciones, vistas previas de programación y de reintentos, indicadores y serie del panel, eventos en vivo por SSE con reconexión, el servicio de práctica, límites y las tareas de ejemplo), con 116 pruebas de integración más contra la API real y PostgreSQL: 368 unitarias y 189 de integración en total. Después, la fase 5: el panel en Angular 22 (resumen, tareas, formulario con Signal Forms y vistas previas en vivo, detalle, historial y ejecución, todo actualizado por SSE), con 275 pruebas de Vitest y una revisión en el navegador de contraste, desbordes, objetivos táctiles y nombres accesibles a 320, 375, 768, 1024 y 1280 px, en claro y en oscuro. Después, la fase 6: las imágenes (la API y el trabajador salen del mismo Dockerfile), Compose con cinco contenedores (dos trabajadores) y nginx con los avisos en vivo sin búfer, y una prueba de humo (`scripts/prueba-de-humo.sh`) que corre en la CI y comprueba de punta a punta los reintentos, la guardia contra SSRF, el aviso del trabajador hasta el navegador y los límites de nginx. Después, la fase 7: el historial de ejemplo (una semana inventada y siempre igual, 1,106 ejecuciones de origen «ejemplo» con la misma salida que dejan los manejadores de verdad), el README con su banner y sus capturas, tomados de la app corriendo con los scripts de docs/, y la pausa de la conexión de eventos de una pestaña oculta más de un minuto (con HTTP/1.1, la séptima pestaña se quedaba en «Cargando…»). Quedan 388 pruebas unitarias, 191 de integración y 281 de Vitest. Después, la fase 8: el artículo en español e inglés y la tarjeta como terminada, en la rama `proyecto-cronista` de MiSitio2 (el sitio compila sin advertencias y la prueba de datos del curso pasa). Falta lo que hace el dueño: agregar el remoto, subir las ramas, abrir los pull requests y revisar el sitio publicado.
 
 ### Fase 0. Base
 - [x] Repositorio con `main`, `.gitignore`, `.editorconfig`, licencia MIT y este plan.
-- [ ] Solución .NET 11 y proyectos; app de Angular 22; Docker Compose con `web`, `api`, `trabajador` y `db`.
+- [x] Solución .NET 11 y proyectos; app de Angular 22; Docker Compose con `web`, `api`, `trabajador` y `db`.
 
 ### Fase 1. Núcleo
-- [ ] Programaciones (cron, intervalo, una vez, manual), su descripción en español y las próximas ocurrencias.
-- [ ] Política de reintentos, esperas, `DecisionDeFallo` y la clasificación de errores.
-- [ ] Estados, planificador de ocurrencias, manejadores (`http`, `espera`, `falla`), marcadores, secretos y guardia contra SSRF; pruebas unitarias.
+- [x] Programaciones (cron, intervalo, una vez, manual), su descripción en español y las próximas ocurrencias.
+- [x] Política de reintentos, esperas, `DecisionDeFallo` y la clasificación de errores.
+- [x] Estados, planificador de ocurrencias, manejadores (`http`, `espera`, `falla`), marcadores, secretos y guardia contra SSRF; pruebas unitarias.
 
 ### Fase 2. Datos
-- [ ] Esquema, migraciones e índices con EF Core.
-- [ ] La cola en SQL: planificar, reclamar, arrendar, cerrar con cercado, recuperar, y los avisos con `pg_notify`.
-- [ ] Pruebas contra un PostgreSQL real, con carreras.
+- [x] Esquema, migraciones e índices con EF Core.
+- [x] La cola en SQL: planificar, reclamar, arrendar, cerrar con cercado, recuperar, y los avisos con `pg_notify`.
+- [x] Pruebas contra un PostgreSQL real, con carreras.
 
 ### Fase 3. Trabajador
-- [ ] Planificador, ejecutor (concurrencia, latido, tiempo límite, cancelación), recuperador, latido del trabajador y apagado ordenado.
-- [ ] `/salud`; la purga; pruebas con la base real y el reloj adelantado.
+- [x] Planificador, ejecutor (concurrencia, latido, tiempo límite, cancelación), recuperador, latido del trabajador y apagado ordenado.
+- [x] `/salud`; la purga; pruebas con la base real y el reloj adelantado.
 
 ### Fase 4. API
-- [ ] Tareas, ejecuciones, vistas previas, resumen, serie y trabajadores; eventos SSE; servicio de práctica; errores en español y límites.
-- [ ] Sembrado de tareas de ejemplo; pruebas de integración.
+- [x] Tareas, ejecuciones, vistas previas, resumen, serie y trabajadores; eventos SSE; servicio de práctica; errores en español y límites.
+- [x] Sembrado de tareas de ejemplo; pruebas de integración.
 
 ### Fase 5. Frontend
-- [ ] Resumen, tareas, formulario, detalle, historial y ejecución; en vivo; pruebas con Vitest.
+- [x] Resumen, tareas, formulario, detalle, historial y ejecución; en vivo; pruebas con Vitest.
 
 ### Fase 6. Docker, CI y pulido
-- [ ] Imágenes, Compose con dos trabajadores y nginx con SSE; CI con prueba de humo.
-- [ ] Accesibilidad, pantallas angostas y revisión en el navegador.
+- [x] Imágenes, Compose con dos trabajadores y nginx con SSE; CI con prueba de humo.
+- [x] Accesibilidad, pantallas angostas y revisión en el navegador.
 - [ ] Probar con un lector de pantalla (lo tiene que hacer una persona).
 
 ### Fase 7. Cierre para el portafolio
-- [ ] README con banner, capturas, diagramas, decisiones y cómo correrlo; el historial de ejemplo.
+- [x] README con banner, capturas, diagramas, decisiones y cómo correrlo; el historial de ejemplo.
 - [ ] Decidir si hay demo pública (decisión del dueño del proyecto).
 
 ### Fase 8. Ponerlo en mi sitio
-- [ ] Artículo en español e inglés y el proyecto como terminado en `_data/projects.yml`, en la rama `proyecto-cronista` de `MiSitio2`, que sale de `origin/main`.
+- [x] Artículo en español e inglés y el proyecto como terminado en `_data/projects.yml`, en la rama `proyecto-cronista` de `MiSitio2`, que sale de `origin/main` (commit d78b672, con tres capturas en WebP).
 - [ ] Subir la rama, unirla a `main` y revisar el sitio publicado, después de publicar el repositorio.
 
 ### Extensiones

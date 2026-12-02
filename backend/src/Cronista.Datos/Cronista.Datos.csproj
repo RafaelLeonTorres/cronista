@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- PostgreSQL: el modelo y las migraciones con EF Core, la cola de ejecuciones en SQL (reclamar, arrendar, cerrar con
+       cercado y recuperar), las consultas del panel y las tareas de ejemplo. -->
+  <PropertyGroup>
+    <RootNamespace>Cronista.Datos</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cronista.Core\Cronista.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cronista.UnitTests" />
+    <InternalsVisibleTo Include="Cronista.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,551 @@
+// Tema de Angular Material 3 con la identidad de mi sitio (https://rafaelleontorres.github.io/mi-sitio2/, su
+// assets/css/main.css): morado .NET, Atkinson Hyperlegible, radios de 6, 10 y 18 px y un solo elemento llamativo.
+// Claro u oscuro según el sistema, o según el botón del encabezado, que fija data-tema en <html> (core/tema.ts).
+// mat.theme() define las variables CSS --mat-sys-* que usan los componentes de Material; abajo se les ponen los colores
+// del sitio. Más en https://material.angular.dev/guide/theming
+@use 'sass:string';
+@use '@angular/material' as mat;
+
+// unquote deja la lista de familias tal cual: con comillas sería el nombre de una sola familia.
+$sans: string.unquote(
+  '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+);
+$mono: string.unquote(
+  '"Atkinson Hyperlegible Mono", "Cascadia Code", "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace'
+);
+
+html {
+  height: 100%;
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: color-scheme,
+        primary: mat.$violet-palette,
+      ),
+      typography: (
+        plain-family: $sans,
+        brand-family: $sans,
+        bold-weight: 800,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  // Anillo de foco visible al navegar con teclado. Sin esto Material solo cambia el tono del botón enfocado (su borde sale transparente).
+  @include mat.strong-focus-indicators();
+
+  // Colores del sitio, cada uno como claro y oscuro (el sitio los llama paper, band, surface, ink, ink-2, line y accent).
+  --sitio-paper: light-dark(#fbfbfd, #14131f);
+  --sitio-band: light-dark(#f4f2fa, #191826);
+  --sitio-surface: light-dark(#ffffff, #1d1b2c);
+  --sitio-ink: light-dark(#1b1733, #ecebf6);
+  --sitio-ink-2: light-dark(#5d5875, #aaa6c3);
+  --sitio-line: light-dark(#e4e0ef, #2e2c44);
+  --sitio-accent: light-dark(#512bd4, #a794ff);
+  --sitio-accent-strong: light-dark(#3d1fae, #c2b5ff);
+  --sitio-accent-soft: light-dark(#ede7ff, #2a2450);
+  --sitio-accent-ink: light-dark(#ffffff, #14131f);
+  --sitio-ok: light-dark(#0f7b5f, #5fd3a9);
+  --sitio-code-bg: light-dark(#f6f4fc, #1a1929);
+  --sitio-tok-n: light-dark(#a85400, #ffb46b);
+
+  // Los colores de las gráficas (Paleta.cs usa los claros en el PDF y el Excel); en oscuro, más claros.
+  --grafica-1: light-dark(#512bd4, #a794ff);
+  --grafica-2: light-dark(#0e6b84, #6fd0e8);
+  --grafica-3: light-dark(#0f7b5f, #7fdcae);
+  --grafica-4: light-dark(#a85400, #ffb46b);
+  --grafica-5: light-dark(#c2417c, #f29ac0);
+  --grafica-6: light-dark(#7a5fd9, #c9bdff);
+  --grafica-7: light-dark(#3d1fae, #8f7cf0);
+  --grafica-8: light-dark(#2f9eb8, #96e3f2);
+  --grafica-9: light-dark(#3f9f74, #a6ecc9);
+  --grafica-10: light-dark(#c08331, #ffd29c);
+  --grafica-resto: light-dark(#9c97ad, #6e6a86);
+
+  // Los estados de una ejecución: el texto sobre su fondo suave pasa 4.5:1 en claro y en oscuro; el relleno de las barras de las
+  // gráficas, 3:1 contra el fondo de la página.
+  --estado-exitosa: light-dark(#0b6b52, #6fe0b8);
+  --estado-exitosa-fondo: light-dark(#e1f5ee, #12332a);
+  --estado-fallida: light-dark(#a8201a, #ffb3ad);
+  --estado-fallida-fondo: light-dark(#fdecea, #3d1714);
+  --estado-en-curso: light-dark(#3d1fae, #c2b5ff);
+  --estado-en-curso-fondo: light-dark(#ede7ff, #2a2450);
+  --estado-pendiente: light-dark(#4d4866, #c4c0da);
+  --estado-pendiente-fondo: light-dark(#eeedf4, #2a2840);
+  --estado-reintento: light-dark(#7a4300, #ffc98a);
+  --estado-reintento-fondo: light-dark(#fdf0dc, #3a2a12);
+  --barra-exitosa: light-dark(#0f8a68, #5fd3a9);
+  --barra-fallida: light-dark(#d03a30, #ff8c82);
+  --barra-cancelada: light-dark(#8a859c, #8e8aa8);
+  --barra-omitida: light-dark(#c9c5da, #4a4766);
+
+  // Material con esos colores. El morado es el primario; el ámbar del sitio (el de los números) es el terciario, que la
+  // app usa para avisos y resultados parciales.
+  --mat-sys-primary: var(--sitio-accent);
+  --mat-sys-on-primary: var(--sitio-accent-ink);
+  --mat-sys-primary-container: var(--sitio-accent-soft);
+  --mat-sys-on-primary-container: var(--sitio-accent-strong);
+  --mat-sys-secondary: var(--sitio-ink-2);
+  --mat-sys-on-secondary: var(--sitio-paper);
+  --mat-sys-secondary-container: var(--sitio-accent-soft);
+  --mat-sys-on-secondary-container: var(--sitio-accent-strong);
+  --mat-sys-tertiary: var(--sitio-tok-n);
+  --mat-sys-on-tertiary: light-dark(#ffffff, #14131f);
+  --mat-sys-tertiary-container: light-dark(#fdeccf, #3a2a12);
+  --mat-sys-on-tertiary-container: light-dark(#5b3200, #ffd9a8);
+  --mat-sys-background: var(--sitio-paper);
+  --mat-sys-surface: var(--sitio-paper);
+  --mat-sys-on-background: var(--sitio-ink);
+  --mat-sys-on-surface: var(--sitio-ink);
+  --mat-sys-surface-variant: var(--sitio-band);
+  --mat-sys-on-surface-variant: var(--sitio-ink-2);
+  --mat-sys-surface-container-lowest: light-dark(#ffffff, #14131f);
+  --mat-sys-surface-container-low: light-dark(#f7f5fc, #191826);
+  --mat-sys-surface-container: light-dark(#f4f2fa, #1d1b2c);
+  --mat-sys-surface-container-high: light-dark(#ece8f6, #242238);
+  --mat-sys-surface-container-highest: light-dark(#e4dff2, #2b2943);
+  // El contorno de un campo debe verse (3:1 contra el fondo); la línea del sitio es solo un separador.
+  --mat-sys-outline: light-dark(#77718f, #8e8aa8);
+  --mat-sys-outline-variant: var(--sitio-line);
+
+  // Radios del sitio: 6, 10 y 18 px.
+  --mat-sys-corner-small: 6px;
+  --mat-sys-corner-medium: 10px;
+  --mat-sys-corner-large: 18px;
+
+  // Títulos con el peso y el interlineado cerrado de los del sitio.
+  --mat-sys-headline-large-weight: 800;
+  --mat-sys-headline-medium-weight: 800;
+  --mat-sys-headline-small-weight: 800;
+  --mat-sys-title-large-weight: 800;
+  --mat-sys-title-medium-weight: 700;
+  --mat-sys-headline-large-tracking: -0.03em;
+  --mat-sys-headline-medium-tracking: -0.03em;
+  --mat-sys-headline-small-tracking: -0.02em;
+  --mat-sys-title-large-tracking: -0.015em;
+  // mat.theme() deja cada tipografía compuesta (la que usan las pantallas con `font: var(--mat-sys-headline-medium)`) con los
+  // valores ya resueltos, así que no sigue a los pesos de arriba: se arma de nuevo con las variables sueltas.
+  --mat-sys-headline-large: var(--mat-sys-headline-large-weight) var(--mat-sys-headline-large-size) / var(--mat-sys-headline-large-line-height)
+    var(--mat-sys-headline-large-font);
+  --mat-sys-headline-medium: var(--mat-sys-headline-medium-weight) var(--mat-sys-headline-medium-size) / var(--mat-sys-headline-medium-line-height)
+    var(--mat-sys-headline-medium-font);
+  --mat-sys-headline-small: var(--mat-sys-headline-small-weight) var(--mat-sys-headline-small-size) / var(--mat-sys-headline-small-line-height)
+    var(--mat-sys-headline-small-font);
+  --mat-sys-title-large: var(--mat-sys-title-large-weight) var(--mat-sys-title-large-size) / var(--mat-sys-title-large-line-height)
+    var(--mat-sys-title-large-font);
+  --mat-sys-title-medium: var(--mat-sys-title-medium-weight) var(--mat-sys-title-medium-size) / var(--mat-sys-title-medium-line-height)
+    var(--mat-sys-title-medium-font);
+
+  // Botones como los del sitio: esquinas de 10 px, letra gruesa y el botón secundario con contorno de tinta.
+  --mat-button-filled-container-shape: 10px;
+  --mat-button-outlined-container-shape: 10px;
+  --mat-button-tonal-container-shape: 10px;
+  --mat-button-text-container-shape: 10px;
+  --mat-button-filled-label-text-weight: 800;
+  --mat-button-outlined-label-text-weight: 800;
+  --mat-button-tonal-label-text-weight: 800;
+  --mat-button-text-label-text-weight: 600;
+  --mat-button-outlined-outline-width: 2px;
+  --mat-button-outlined-outline-color: var(--sitio-ink);
+  --mat-button-outlined-label-text-color: var(--sitio-ink);
+}
+
+html[data-tema='claro'] {
+  color-scheme: light;
+}
+
+html[data-tema='oscuro'] {
+  color-scheme: dark;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+// El interlineado cerrado y el espaciado entre letras de los títulos del sitio (el peso va en las variables de arriba).
+h1 {
+  letter-spacing: var(--mat-sys-headline-medium-tracking);
+}
+
+h2,
+h3 {
+  letter-spacing: var(--mat-sys-title-large-tracking);
+}
+
+// Los enlaces del texto, como los del sitio: morado y subrayado fino que se engruesa al apuntarlos.
+a:not([class]) {
+  color: var(--mat-sys-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+// El texto que se debe leer tal cual (los nombres de campos, las cifras de la tabla) va con cifras alineadas.
+code,
+.mono {
+  font-family: $mono;
+}
+
+// Lo que solo necesita un lector de pantalla (por ejemplo, la tabla de datos de una gráfica).
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Un aviso o un resultado recibe el foco por código: que quede un respiro arriba.
+[tabindex='-1'],
+section[aria-labelledby] {
+  scroll-margin-top: 16px;
+}
+
+// ---- Lo que comparten todas las pantallas ----------------------------------------------------------------------------
+
+.pagina {
+  display: grid;
+  // minmax(0, 1fr): una sola columna que no crece con el contenido (un texto sin cortes de línea no ensancha la página).
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.encabezado-de-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-medium);
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--sitio-ink-2);
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+// Las tarjetas del resumen, el detalle y los formularios.
+.tarjeta {
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-medium);
+  background-color: var(--sitio-surface);
+
+  > h2 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.vacio {
+  padding: 24px;
+  text-align: center;
+  color: var(--sitio-ink-2);
+}
+
+// Un aviso: de cuidado, de error o de información. Lleva su ícono y su texto, no solo el color.
+.alerta {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border: 1px solid currentColor;
+  border-radius: var(--mat-sys-corner-medium);
+  font-size: 0.97rem;
+
+  mat-icon {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  &.aviso {
+    color: var(--estado-reintento);
+    background-color: var(--estado-reintento-fondo);
+  }
+
+  &.error {
+    color: var(--estado-fallida);
+    background-color: var(--estado-fallida-fondo);
+  }
+
+  &.info {
+    color: var(--estado-en-curso);
+    background-color: var(--estado-en-curso-fondo);
+  }
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background-color: var(--sitio-accent-soft);
+  color: var(--sitio-accent-strong);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+// El estado de una ejecución o de un intento: ícono y texto, con el color como refuerzo.
+.estado {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.1rem 0.65rem 0.1rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  mat-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &.exitosa {
+    color: var(--estado-exitosa);
+    background-color: var(--estado-exitosa-fondo);
+  }
+
+  &.fallida {
+    color: var(--estado-fallida);
+    background-color: var(--estado-fallida-fondo);
+  }
+
+  &.en-curso {
+    color: var(--estado-en-curso);
+    background-color: var(--estado-en-curso-fondo);
+  }
+
+  &.reintento {
+    color: var(--estado-reintento);
+    background-color: var(--estado-reintento-fondo);
+  }
+
+  &.pendiente,
+  &.cancelada {
+    color: var(--estado-pendiente);
+    background-color: var(--estado-pendiente-fondo);
+  }
+
+  &.omitida {
+    border-color: currentColor;
+    border-style: dashed;
+    color: var(--estado-pendiente);
+  }
+}
+
+// Formularios: las secciones de una pantalla y la rejilla de campos que las llena.
+.seccion {
+  margin: 0 0 16px;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-medium);
+  background-color: var(--sitio-surface);
+
+  > h2 {
+    margin: 0 0 12px;
+    font: var(--mat-sys-title-large);
+  }
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 4px 16px;
+  align-items: start;
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  > .completo {
+    grid-column: 1 / -1;
+  }
+}
+
+// Los botones que son un grupo de opciones (el rango de horas del resumen).
+.segmentado {
+  display: inline-flex;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: var(--mat-sys-corner-small);
+  overflow: hidden;
+
+  button {
+    min-height: 2.25rem;
+    padding: 4px 14px;
+    border: 0;
+    border-inline-start: 1px solid var(--mat-sys-outline-variant);
+    background: transparent;
+    color: var(--sitio-ink);
+    font: inherit;
+    cursor: pointer;
+
+    &:first-child {
+      border-inline-start: 0;
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--sitio-accent);
+      color: var(--sitio-accent-ink);
+      font-weight: 700;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--sitio-accent);
+      outline-offset: -3px;
+    }
+  }
+}
+
+// Una tabla más ancha que su tarjeta se desplaza dentro de la tarjeta, no ensancha la página.
+.tabla-contenedora {
+  overflow-x: auto;
+}
+
+// Tablas de datos. En pantallas angostas, con la clase "apilada" cada fila pasa a ser una tarjeta con la etiqueta de cada dato.
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+
+  th {
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--sitio-line);
+    color: var(--sitio-ink-2);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--sitio-line);
+    vertical-align: top;
+  }
+
+  tbody tr:hover td {
+    background-color: var(--sitio-band);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .secundario {
+    display: block;
+    color: var(--sitio-ink-2);
+    font-size: 0.85rem;
+  }
+
+  a.nombre {
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 960px) {
+  .tabla.apilada {
+    // Sin ser tabla, el ancho lo manda la ventana y no el texto más largo de una celda.
+    display: block;
+
+    tbody {
+      display: block;
+    }
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tr {
+      display: block;
+      margin-bottom: 12px;
+      border: 1px solid var(--sitio-line);
+      border-radius: var(--mat-sys-corner-medium);
+    }
+
+    // Cada dato lleva su etiqueta arriba. Un td puede tener varios elementos (el nombre, sus etiquetas y su descripción), así
+    // que no es una rejilla de dos columnas: cada elemento se iría a una celda distinta.
+    td {
+      display: block;
+      padding: 6px 12px;
+      border-bottom: 0;
+      overflow-wrap: anywhere;
+      text-align: left;
+
+      &::before {
+        content: attr(data-etiqueta);
+        display: block;
+        color: var(--sitio-ink-2);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      &[data-etiqueta='']::before {
+        content: none;
+      }
+    }
+
+    .num {
+      text-align: left;
+    }
+  }
+}
+
+// Las salidas de los intentos y los parámetros de una tarea.
+pre.salida {
+  max-height: 22rem;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--sitio-line);
+  border-radius: var(--mat-sys-corner-small);
+  background-color: var(--sitio-code-bg);
+  font: 0.88rem / 1.5 $mono;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
