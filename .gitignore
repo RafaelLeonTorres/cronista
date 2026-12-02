@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+
+# Node y Angular
+node_modules/
+frontend/.angular/
+frontend/dist/
+coverage/
+
+# Configuración local de Docker Compose
+.env
+
+# Editores y sistema operativo
+.idea/
+Thumbs.db
+.DS_Store
