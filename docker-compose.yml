@@ -1,0 +1,134 @@
+# Cronista en cuatro servicios (cinco contenedores). El navegador solo habla con "web": la app y la API comparten origen.
+#   web         nginx con el build de Angular; manda /api (y los avisos en vivo) al contenedor "api".
+#   api         ASP.NET Core 11: el panel. Al iniciar aplica las migraciones y siembra las tareas de ejemplo.
+#   trabajador  ASP.NET Core 11: planifica, corre las ejecuciones y recupera las que perdieron a su dueño. Dos réplicas.
+#   db          PostgreSQL 18: la base de datos es la cola.
+# Sin configurar nada: `docker compose up -d --build --wait` y abre http://localhost:8083.
+# Para cambiar la contraseña, los puertos o la cantidad de trabajadores, crea un archivo .env (no va a git) con las variables que quieras:
+#   POSTGRES_PASSWORD (cronista-dev), WEB_PORT (8083), API_PORT (5083), DB_PORT (5437) y TRABAJADORES (2).
+# Los puertos son distintos a los de Mediateca (8080), Comprobante (8081) y Reporteador (8082) para correrlos a la vez.
+name: cronista
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cronista
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cronista-dev}
+      POSTGRES_DB: cronista
+    ports:
+      # Solo desde este equipo: para herramientas de base de datos y para correr la API o el trabajador fuera de Docker.
+      - "127.0.0.1:${DB_PORT:-5437}:5432"
+    volumes:
+      # Desde PostgreSQL 18, la imagen guarda los datos en un subdirectorio por versión de /var/lib/postgresql.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cronista -d cronista"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${API_ENVIRONMENT:-Production}
+      # La API está detrás de nginx: toma la IP y el esquema reales de X-Forwarded-For y X-Forwarded-Proto.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__Cronista: "Host=db;Port=5432;Database=cronista;Username=cronista;Password=${POSTGRES_PASSWORD:-cronista-dev};Application Name=cronista-api;Maximum Pool Size=30"
+      # Adonde llaman las tareas de ejemplo que usan el servicio de práctica (la propia API, por la red de Docker).
+      Datos__UrlDeLaPractica: "http://api:8080/api/practica"
+    ports:
+      # Solo desde este equipo: para `npm start` (proxy.conf.json) y para probar la API directamente.
+      - "127.0.0.1:${API_PORT:-5083}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      # La primera vez, antes de responder, la API aplica las migraciones y siembra los ejemplos. Mientras tanto revisa cada 2 s.
+      start_period: 60s
+      start_interval: 2s
+    develop:
+      # `docker compose watch` recompila la imagen cuando cambia el código.
+      watch:
+        - action: rebuild
+          path: ./backend/src
+          ignore:
+            - "**/bin"
+            - "**/obj"
+
+  trabajador:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: trabajador
+    restart: unless-stopped
+    # Dos réplicas por omisión: así se ve que reparten el trabajo y que, si una muere, la otra recupera lo suyo.
+    deploy:
+      replicas: ${TRABAJADORES:-2}
+    # Al apagarse, el trabajador cancela lo que corre y lo devuelve a la cola: 25 s de apagado ordenado más 10 de margen del host.
+    stop_grace_period: 40s
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${API_ENVIRONMENT:-Production}
+      ConnectionStrings__Cronista: "Host=db;Port=5432;Database=cronista;Username=cronista;Password=${POSTGRES_PASSWORD:-cronista-dev};Application Name=cronista-trabajador;Maximum Pool Size=30"
+      # Las tareas http no pueden llamar a redes privadas ni al propio equipo (guardia contra SSRF), salvo a los hosts de esta lista.
+      # "api" es el servicio de práctica de las tareas de ejemplo. Para llamar a otro servicio de tu red, agrégalo aquí
+      # (Http__HostsPermitidos__1: mi-servicio).
+      Http__HostsPermitidos__0: api
+      # Los secretos que las tareas usan como {{secreto:NOMBRE}} salen de variables como esta (no se guardan en la base ni se ven en el panel):
+      #   Secretos__TOKEN_DE_EJEMPLO: ${TOKEN_DE_EJEMPLO:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      # La API aplica las migraciones al iniciar: con ella sana, las tablas ya existen.
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/salud"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
+      start_interval: 2s
+    develop:
+      watch:
+        - action: rebuild
+          path: ./backend/src
+          ignore:
+            - "**/bin"
+            - "**/obj"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8083}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    develop:
+      watch:
+        - action: rebuild
+          path: ./frontend/src
+        - action: rebuild
+          path: ./frontend/package.json
+        - action: rebuild
+          path: ./frontend/nginx.conf
+        - action: rebuild
+          path: ./frontend/nginx-cabeceras.conf
+
+volumes:
+  pgdata:

@@ -349,11 +349,11 @@ En Docker, los puertos, la contraseña y el número de trabajadores se cambian c
 
 Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `implementacion`, que sale de `main`, y se une con un pull request.
 
-**Dónde vamos (2 de diciembre de 2026).** El plan, la licencia y la configuración, en `main`. En `implementacion`, las fases 1 y 2: el núcleo, con 327 pruebas unitarias (el horario de verano de Nueva York y Madrid incluido), y los datos, con 61 pruebas contra un PostgreSQL 18 real (carreras entre planificadores y entre trabajadores, un trabajador "zombi" que no puede escribir y la recuperación de arrendamientos vencidos). Después, la fase 3: el trabajador (planificador, ejecutor con latido, tiempo límite y cancelación, recuperador, apagado ordenado y `/salud`), con 41 pruebas unitarias más contra una cola en memoria y 12 de integración (reintentos de punta a punta, un trabajador que muere a media ejecución y otro que la recupera, apagado ordenado, el trabajador arrancado como en producción). Después, la fase 4: la API (tareas con control de versión, ejecuciones y sus acciones, vistas previas de programación y de reintentos, indicadores y serie del panel, eventos en vivo por SSE con reconexión, el servicio de práctica, límites y las tareas de ejemplo), con 116 pruebas de integración más contra la API real y PostgreSQL: 368 unitarias y 189 de integración en total. Después, la fase 5: el panel en Angular 22 (resumen, tareas, formulario con Signal Forms y vistas previas en vivo, detalle, historial y ejecución, todo actualizado por SSE), con 275 pruebas de Vitest y una revisión en el navegador de contraste, desbordes, objetivos táctiles y nombres accesibles a 320, 375, 768, 1024 y 1280 px, en claro y en oscuro. Sigue la fase 6: Docker, CI y pulido.
+**Dónde vamos (2 de diciembre de 2026).** El plan, la licencia y la configuración, en `main`. En `implementacion`, las fases 1 y 2: el núcleo, con 327 pruebas unitarias (el horario de verano de Nueva York y Madrid incluido), y los datos, con 61 pruebas contra un PostgreSQL 18 real (carreras entre planificadores y entre trabajadores, un trabajador "zombi" que no puede escribir y la recuperación de arrendamientos vencidos). Después, la fase 3: el trabajador (planificador, ejecutor con latido, tiempo límite y cancelación, recuperador, apagado ordenado y `/salud`), con 41 pruebas unitarias más contra una cola en memoria y 12 de integración (reintentos de punta a punta, un trabajador que muere a media ejecución y otro que la recupera, apagado ordenado, el trabajador arrancado como en producción). Después, la fase 4: la API (tareas con control de versión, ejecuciones y sus acciones, vistas previas de programación y de reintentos, indicadores y serie del panel, eventos en vivo por SSE con reconexión, el servicio de práctica, límites y las tareas de ejemplo), con 116 pruebas de integración más contra la API real y PostgreSQL: 368 unitarias y 189 de integración en total. Después, la fase 5: el panel en Angular 22 (resumen, tareas, formulario con Signal Forms y vistas previas en vivo, detalle, historial y ejecución, todo actualizado por SSE), con 275 pruebas de Vitest y una revisión en el navegador de contraste, desbordes, objetivos táctiles y nombres accesibles a 320, 375, 768, 1024 y 1280 px, en claro y en oscuro. Después, la fase 6: las imágenes (la API y el trabajador salen del mismo Dockerfile), Compose con cinco contenedores (dos trabajadores) y nginx con los avisos en vivo sin búfer, y una prueba de humo (`scripts/prueba-de-humo.sh`) que corre en la CI y comprueba de punta a punta los reintentos, la guardia contra SSRF, el aviso del trabajador hasta el navegador y los límites de nginx. Sigue la fase 7: README y capturas.
 
 ### Fase 0. Base
 - [x] Repositorio con `main`, `.gitignore`, `.editorconfig`, licencia MIT y este plan.
-- [ ] Solución .NET 11 y proyectos; app de Angular 22; Docker Compose con `web`, `api`, `trabajador` y `db`.
+- [x] Solución .NET 11 y proyectos; app de Angular 22; Docker Compose con `web`, `api`, `trabajador` y `db`.
 
 ### Fase 1. Núcleo
 - [x] Programaciones (cron, intervalo, una vez, manual), su descripción en español y las próximas ocurrencias.
@@ -377,8 +377,8 @@ Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `impl
 - [x] Resumen, tareas, formulario, detalle, historial y ejecución; en vivo; pruebas con Vitest.
 
 ### Fase 6. Docker, CI y pulido
-- [ ] Imágenes, Compose con dos trabajadores y nginx con SSE; CI con prueba de humo.
-- [ ] Accesibilidad, pantallas angostas y revisión en el navegador.
+- [x] Imágenes, Compose con dos trabajadores y nginx con SSE; CI con prueba de humo.
+- [x] Accesibilidad, pantallas angostas y revisión en el navegador.
 - [ ] Probar con un lector de pantalla (lo tiene que hacer una persona).
 
 ### Fase 7. Cierre para el portafolio

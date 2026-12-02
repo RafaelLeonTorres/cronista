@@ -1,0 +1,62 @@
+# En cada pull request y en cada push a main: compila y prueba el backend y el frontend, y levanta los cinco contenedores
+# (web, api, dos trabajadores y la base) para comprobar de punta a punta que las tareas se ejecutan y se reintentan, que los
+# avisos en vivo atraviesan nginx, y que nginx pone las cabeceras de seguridad, la CSP y los límites (scripts/prueba-de-humo.sh).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (.NET 11)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Restaurar
+        run: dotnet restore backend/Cronista.slnx
+      - name: Compilar
+        run: dotnet build backend/Cronista.slnx --no-restore
+      # Las pruebas de integración levantan un PostgreSQL 18 con Testcontainers: el runner ya trae Docker.
+      - name: Probar
+        run: dotnet test backend/Cronista.slnx --no-build
+
+  frontend:
+    name: Frontend (Angular 22)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Probar
+        run: npx ng test --watch=false
+      - name: Compilar
+        run: npx ng build
+
+  docker:
+    name: Docker (web, api, trabajadores y db)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Construir y levantar
+        run: docker compose up -d --build --wait
+      - name: Prueba de humo a través de nginx
+        run: bash scripts/prueba-de-humo.sh http://localhost:8083
+      - name: Ver los logs
+        if: failure()
+        run: docker compose logs
+      - name: Bajar
+        if: always()
+        run: docker compose down -v
