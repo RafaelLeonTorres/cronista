@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cronista.Core/Cronista.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cronista.UnitTests/Cronista.UnitTests.csproj" />
+  </Folder>
+</Solution>

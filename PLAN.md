@@ -349,16 +349,16 @@ En Docker, los puertos, la contraseña y el número de trabajadores se cambian c
 
 Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `implementacion`, que sale de `main`, y se une con un pull request.
 
-**Dónde vamos (2 de diciembre de 2026).** El plan, la licencia y la configuración, en `main`. Falta todo lo demás.
+**Dónde vamos (2 de diciembre de 2026).** El plan, la licencia y la configuración, en `main`. En `implementacion`, la fase 1: el núcleo, con 327 pruebas unitarias (el horario de verano de Nueva York y Madrid incluido). Sigue la fase 2, los datos.
 
 ### Fase 0. Base
 - [x] Repositorio con `main`, `.gitignore`, `.editorconfig`, licencia MIT y este plan.
 - [ ] Solución .NET 11 y proyectos; app de Angular 22; Docker Compose con `web`, `api`, `trabajador` y `db`.
 
 ### Fase 1. Núcleo
-- [ ] Programaciones (cron, intervalo, una vez, manual), su descripción en español y las próximas ocurrencias.
-- [ ] Política de reintentos, esperas, `DecisionDeFallo` y la clasificación de errores.
-- [ ] Estados, planificador de ocurrencias, manejadores (`http`, `espera`, `falla`), marcadores, secretos y guardia contra SSRF; pruebas unitarias.
+- [x] Programaciones (cron, intervalo, una vez, manual), su descripción en español y las próximas ocurrencias.
+- [x] Política de reintentos, esperas, `DecisionDeFallo` y la clasificación de errores.
+- [x] Estados, planificador de ocurrencias, manejadores (`http`, `espera`, `falla`), marcadores, secretos y guardia contra SSRF; pruebas unitarias.
 
 ### Fase 2. Datos
 - [ ] Esquema, migraciones e índices con EF Core.
