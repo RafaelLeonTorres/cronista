@@ -122,7 +122,7 @@ Cronista/
 
 | Tabla | Para qué |
 |---|---|
-| `tareas` | La definición: nombre, tipo y parámetros (jsonb), programación (jsonb), política de reintentos (jsonb), traslape, ocurrencias perdidas, tiempo límite, activa o pausada y `proxima_ejecucion`. `xmin` hace de control de versión |
+| `tareas` | La definición: nombre, tipo y parámetros (jsonb), programación (jsonb), política de reintentos (jsonb), traslape, ocurrencias perdidas, tiempo límite, activa o pausada y `proxima_ejecucion`. `version` (un entero que solo cambia cuando una persona edita la tarea) controla las ediciones simultáneas; `xmin` no sirve para eso, porque el planificador también actualiza la fila |
 | `ejecuciones` | Una ocurrencia de una tarea: estado, `programada_para`, origen, intentos hechos y fallos, intentos máximos, `disponible_desde`, el arrendamiento (`trabajador_id`, `arrendada_hasta`), una copia de lo que hay que correr (tipo, parámetros, política y tiempo límite) y el último mensaje |
 | `intentos` | Cada vez que se corrió una ejecución: número, inicio, fin, estado, duración, trabajador, error y salida (hasta 16 KB) |
 | `trabajadores` | Cada instancia: nombre, inicio, último latido, capacidad, ejecuciones en curso y cuándo se detuvo |
@@ -349,7 +349,7 @@ En Docker, los puertos, la contraseña y el número de trabajadores se cambian c
 
 Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `implementacion`, que sale de `main`, y se une con un pull request.
 
-**Dónde vamos (2 de diciembre de 2026).** El plan, la licencia y la configuración, en `main`. En `implementacion`, la fase 1: el núcleo, con 327 pruebas unitarias (el horario de verano de Nueva York y Madrid incluido). Sigue la fase 2, los datos.
+**Dónde vamos (2 de diciembre de 2026).** El plan, la licencia y la configuración, en `main`. En `implementacion`, las fases 1 y 2: el núcleo, con 327 pruebas unitarias (el horario de verano de Nueva York y Madrid incluido), y los datos, con 61 pruebas contra un PostgreSQL 18 real (carreras entre planificadores y entre trabajadores, un trabajador "zombi" que no puede escribir y la recuperación de arrendamientos vencidos). Sigue la fase 3, el trabajador.
 
 ### Fase 0. Base
 - [x] Repositorio con `main`, `.gitignore`, `.editorconfig`, licencia MIT y este plan.
@@ -361,9 +361,9 @@ Cada fase entrega algo que funciona, con pruebas. El trabajo va en la rama `impl
 - [x] Estados, planificador de ocurrencias, manejadores (`http`, `espera`, `falla`), marcadores, secretos y guardia contra SSRF; pruebas unitarias.
 
 ### Fase 2. Datos
-- [ ] Esquema, migraciones e índices con EF Core.
-- [ ] La cola en SQL: planificar, reclamar, arrendar, cerrar con cercado, recuperar, y los avisos con `pg_notify`.
-- [ ] Pruebas contra un PostgreSQL real, con carreras.
+- [x] Esquema, migraciones e índices con EF Core.
+- [x] La cola en SQL: planificar, reclamar, arrendar, cerrar con cercado, recuperar, y los avisos con `pg_notify`.
+- [x] Pruebas contra un PostgreSQL real, con carreras.
 
 ### Fase 3. Trabajador
 - [ ] Planificador, ejecutor (concurrencia, latido, tiempo límite, cancelación), recuperador, latido del trabajador y apagado ordenado.
