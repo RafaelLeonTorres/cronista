@@ -17,6 +17,10 @@ Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 18** y **An
 
 ## Capturas
 
+Un recorrido de medio minuto: el resumen, la lista de tareas, una ejecución de «Servicio inestable» que falló dos veces y salió bien a la tercera, y el formulario de una tarea nueva, con la vista previa de sus próximas ejecuciones y la espera de cada reintento. El mismo recorrido, en video y con más resolución, está en el [artículo de mi sitio](https://rafaelleontorres.github.io/mi-sitio2/blog/como-funciona-cronista/).
+
+![Recorrido animado por el resumen, las tareas, una ejecución con reintentos y el formulario de una tarea nueva](docs/capturas/demo.gif)
+
 | | |
 |---|---|
 | [![Resumen: indicadores, ejecuciones por franja de tiempo, lo que corre, lo que viene, lo último que falló y los trabajadores](docs/capturas/resumen.png)](docs/capturas/resumen.png) | [![El mismo resumen en tema oscuro](docs/capturas/resumen-oscuro.png)](docs/capturas/resumen-oscuro.png) |
