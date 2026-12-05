@@ -21,7 +21,7 @@ jobs:
         run: dotnet restore backend/Cronista.slnx
       - name: Compilar
         run: dotnet build backend/Cronista.slnx --no-restore
-      # Las pruebas de integración levantan un PostgreSQL 18 con Testcontainers: el runner ya trae Docker.
+      # Las pruebas de integración levantan un PostgreSQL 19 con Testcontainers: el runner ya trae Docker.
       - name: Probar
         run: dotnet test backend/Cronista.slnx --no-build
 

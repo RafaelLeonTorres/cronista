@@ -14,10 +14,10 @@ using Testcontainers.PostgreSql;
 
 namespace Cronista.IntegrationTests.Apoyo;
 
-/// <summary>Un PostgreSQL 18 desechable (necesita Docker), compartido por todas las pruebas; cada una crea su propia base.</summary>
+/// <summary>Un PostgreSQL 19 desechable (necesita Docker), compartido por todas las pruebas; cada una crea su propia base.</summary>
 public sealed class ServidorPostgres : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19").Build();
 
     public string CadenaDeConexion => _postgres.GetConnectionString();
 

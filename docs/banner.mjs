@@ -68,7 +68,7 @@ function banner(t) {
   <text x="180" y="151" font-family="Atkinson Hyperlegible Next" font-weight="800" font-size="76" fill="${t.tinta}">Cronista</text>
   <text x="72" y="222" font-family="Atkinson Hyperlegible Next" font-size="29" fill="${t.tinta}">Tareas programadas con reintentos</text>
   <text x="72" y="260" font-family="Atkinson Hyperlegible Next" font-size="29" fill="${t.tinta}">y un panel de monitoreo en vivo</text>
-  <text x="72" y="310" font-family="Atkinson Hyperlegible Next" font-size="22" fill="${t.segunda}">.NET 11 · Angular 22 · PostgreSQL 18 · Docker</text>
+  <text x="72" y="310" font-family="Atkinson Hyperlegible Next" font-size="22" fill="${t.segunda}">.NET 11 · Angular 22 · PostgreSQL 19 · Docker</text>
 
   <rect x="690" y="40" width="450" height="184" rx="12" fill="${t.hoja}" stroke="${t.linea}" stroke-width="1.5"/>
   <text x="712" y="72" font-family="Atkinson Hyperlegible Next" font-weight="700" font-size="18" fill="${t.tinta}">Servicio inestable</text>

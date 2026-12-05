@@ -2,7 +2,7 @@
 #   web         nginx con el build de Angular; manda /api (y los avisos en vivo) al contenedor "api".
 #   api         ASP.NET Core 11: el panel. Al iniciar aplica las migraciones y siembra las tareas de ejemplo.
 #   trabajador  ASP.NET Core 11: planifica, corre las ejecuciones y recupera las que perdieron a su dueño. Dos réplicas.
-#   db          PostgreSQL 18: la base de datos es la cola.
+#   db          PostgreSQL 19: la base de datos es la cola.
 # Sin configurar nada: `docker compose up -d --build --wait` y abre http://localhost:8083.
 # Para cambiar la contraseña, los puertos o la cantidad de trabajadores, crea un archivo .env (no va a git) con las variables que quieras:
 #   POSTGRES_PASSWORD (cronista-dev), WEB_PORT (8083), API_PORT (5083), DB_PORT (5437) y TRABAJADORES (2).
@@ -11,7 +11,7 @@ name: cronista
 
 services:
   db:
-    image: postgres:18
+    image: postgres:19
     restart: unless-stopped
     environment:
       POSTGRES_USER: cronista
@@ -21,7 +21,7 @@ services:
       # Solo desde este equipo: para herramientas de base de datos y para correr la API o el trabajador fuera de Docker.
       - "127.0.0.1:${DB_PORT:-5437}:5432"
     volumes:
-      # Desde PostgreSQL 18, la imagen guarda los datos en un subdirectorio por versión de /var/lib/postgresql.
+      # Desde PostgreSQL 18, la imagen guarda los datos en un subdirectorio por versión de /var/lib/postgresql (con la 19, /var/lib/postgresql/19/docker).
       - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cronista -d cronista"]
