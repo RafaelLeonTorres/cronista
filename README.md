@@ -11,7 +11,7 @@
 
 Servicio de **tareas programadas con reintentos** y un **panel de monitoreo**: programas una tarea (con cron, cada cierto tiempo, una sola vez o a pedido), el servicio la ejecuta a su hora, la **reintenta con espera creciente** si falla y el panel te muestra en vivo qué corrió, qué falló y qué está esperando.
 
-Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 18** y **Angular 22**, en cinco contenedores de Docker. Varios trabajadores corren a la vez sobre la misma base sin ejecutar nada dos veces, y si uno se cae a media tarea, otro la recoge. Su diseño visual es el de [mi sitio](https://rafaelleontorres.github.io/mi-sitio2/) y su estructura la de [Reporteador](https://github.com/RafaelLeonTorres/reporteador), [Comprobante](https://github.com/RafaelLeonTorres/comprobante) y [Mediateca](https://github.com/RafaelLeonTorres/mediateca).
+Proyecto de portafolio con **.NET 11**, **EF Core 11**, **PostgreSQL 19** y **Angular 22**, en cinco contenedores de Docker. Varios trabajadores corren a la vez sobre la misma base sin ejecutar nada dos veces, y si uno se cae a media tarea, otro la recoge. Su diseño visual es el de [mi sitio](https://rafaelleontorres.github.io/mi-sitio2/) y su estructura la de [Reporteador](https://github.com/RafaelLeonTorres/reporteador), [Comprobante](https://github.com/RafaelLeonTorres/comprobante) y [Mediateca](https://github.com/RafaelLeonTorres/mediateca).
 
 > **Tareas de práctica.** Las tareas de ejemplo (`http` contra un servicio de práctica incluido, `espera` y `falla`) no hacen nada útil: existen para ver reintentos, tiempos límite y fallos en el panel. La primera semana de historial es inventada y se marca como «De ejemplo».
 
@@ -41,7 +41,7 @@ Además: [las tareas](docs/capturas/tareas.png) y [el historial](docs/capturas/h
 
 ## Estado
 
-Terminado el MVP (2 de diciembre de 2026): 388 pruebas unitarias y 191 de integración en el backend (contra un PostgreSQL 18 real, con carreras entre planificadores y entre trabajadores, un trabajador que muere a media ejecución y el reloj adelantado), 281 en Angular y una prueba de humo que levanta los cinco contenedores en la CI. El panel se revisó en el navegador a 320, 375, 768, 1024 y 1280 px, en claro y en oscuro (contraste, desbordes, objetivos táctiles y nombres accesibles). Falta probarlo con un lector de pantalla (lo tiene que hacer una persona) y decidir si habrá demo pública: por ahora se corre en local con Docker. El detalle y las fases están en [PLAN.md](PLAN.md).
+Terminado el MVP (2 de diciembre de 2026) y pasado a PostgreSQL 19 el 4 de diciembre: 388 pruebas unitarias y 191 de integración en el backend (contra un PostgreSQL 19 real, con carreras entre planificadores y entre trabajadores, un trabajador que muere a media ejecución y el reloj adelantado), 281 en Angular y una prueba de humo que levanta los cinco contenedores en la CI. El panel se revisó en el navegador a 320, 375, 768, 1024 y 1280 px, en claro y en oscuro (contraste, desbordes, objetivos táctiles y nombres accesibles). Falta probarlo con un lector de pantalla (lo tiene que hacer una persona) y decidir si habrá demo pública: por ahora se corre en local con Docker. El detalle y las fases están en [PLAN.md](PLAN.md).
 
 ## Cómo está armado
 
@@ -55,7 +55,7 @@ flowchart LR
     API["api: ASP.NET Core 11"]
     T1["trabajador 1"]
     T2["trabajador 2"]
-    DB[("db: PostgreSQL 18")]
+    DB[("db: PostgreSQL 19")]
   end
   UI -- "páginas, /api y eventos (SSE)" --> WEB
   WEB -- "/api" --> API
@@ -180,6 +180,8 @@ y abre <http://localhost:8083>. En unos segundos las tareas de ejemplo empiezan 
 
 Un archivo `.env` (no va a git) cambia `POSTGRES_PASSWORD`, `WEB_PORT`, `API_PORT`, `DB_PORT` y `TRABAJADORES` (dos por omisión). Los puertos no chocan con los de Mediateca, Comprobante y Reporteador: se pueden correr los cuatro a la vez.
 
+**Si ya habías levantado una versión anterior** (con PostgreSQL 18), ejecuta antes `docker compose down -v`: la imagen de la 19 no arranca sobre una base creada con la 18 (el contenedor `db` se detiene con un error que dice que hay datos en `/var/lib/postgresql/18/docker`). Se borran las tareas que hayas creado; las de ejemplo y su semana de historial se vuelven a sembrar.
+
 **Un experimento.** Mata un trabajador a media ejecución y mira cómo el otro la recoge cuando vence su arrendamiento (30 s):
 
 ```bash
@@ -211,7 +213,7 @@ cd frontend && npm ci && npm start                   # http://localhost:4200, co
 ### Probar
 
 ```bash
-dotnet test backend/Cronista.slnx          # unitarias e integración (Testcontainers levanta un PostgreSQL 18)
+dotnet test backend/Cronista.slnx          # unitarias e integración (Testcontainers levanta un PostgreSQL 19)
 cd frontend && npx ng test --watch=false   # Vitest
 bash scripts/prueba-de-humo.sh             # con los contenedores arriba: reintentos, SSRF, SSE y nginx de punta a punta
 ```

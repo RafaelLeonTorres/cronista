@@ -47,11 +47,11 @@ Reporteador no envía reportes por correo; con Cronista se puede programar una l
 | Capa | Tecnología |
 |---|---|
 | Núcleo | .NET 11 (C# 15) en `Cronista.Core`: programaciones, política de reintentos, estados, manejadores de tareas y guardia contra SSRF. Un solo paquete: Cronos (cron con zonas horarias y horario de verano) |
-| Datos | PostgreSQL 18. EF Core 11 (Npgsql) para el esquema, las migraciones y los CRUD; SQL a mano con Npgsql para la cola y las consultas del panel |
+| Datos | PostgreSQL 19. EF Core 11 (Npgsql) para el esquema, las migraciones y los CRUD; SQL a mano con Npgsql para la cola y las consultas del panel |
 | Trabajador | .NET 11 con servicios en segundo plano (planificador, ejecutor, recuperador y latido). SDK web solo para `/salud` |
 | API | ASP.NET Core 11 con minimal APIs, OpenAPI, Scalar y eventos del servidor (SSE) |
 | Frontend | Angular 22 (última 22.x), Angular Material, zoneless, Signal Forms y Vitest. Gráficas en SVG propio |
-| Pruebas | xUnit, `FakeTimeProvider`, `WebApplicationFactory` con Testcontainers (un PostgreSQL 18 real y desechable) |
+| Pruebas | xUnit, `FakeTimeProvider`, `WebApplicationFactory` con Testcontainers (un PostgreSQL 19 real y desechable) |
 | Infraestructura | Docker Compose (nginx con Angular, la API, el trabajador y PostgreSQL) y GitHub Actions |
 
 Mismas versiones que Reporteador, Comprobante y Mediateca (.NET 11 y Angular 22), para poder mantenerlos juntos.
@@ -72,7 +72,7 @@ flowchart LR
     API["api: ASP.NET Core 11"]
     T1["trabajador 1"]
     T2["trabajador 2"]
-    DB[("db: PostgreSQL 18")]
+    DB[("db: PostgreSQL 19")]
   end
   UI -- "páginas, /api y eventos (SSE)" --> WEB
   WEB -- "/api" --> API
@@ -300,7 +300,7 @@ Prácticas, las mismas que en Reporteador, Mediateca y Comprobante: componentes 
 ## 12. Pruebas
 
 - **Unitarias (xUnit):** programaciones (cron con horario de verano en dos zonas, intervalos sin deriva, una vez, manual, y su descripción en español); política de reintentos y esperas (las tres estrategias, topes, jitter con azar fijo, `Retry-After`); `DecisionDeFallo`; el planificador de ocurrencias como funciones puras (perdidas, traslape, límites); validación de tareas; los manejadores (`http` con un `HttpMessageHandler` falso: éxitos, 4xx, 5xx, `Retry-After`, tiempo agotado; `falla`; `espera` con `FakeTimeProvider`); la guardia contra SSRF (IPv4, IPv6, mapeadas, privadas, loopback, metadatos de la nube, un DNS que cambia); marcadores y secretos; y el planificador y el ejecutor contra una cola falsa en memoria.
-- **Integración (Testcontainers con PostgreSQL 18 y `FakeTimeProvider`):** las migraciones; planear la misma ocurrencia desde varios planificadores a la vez (queda una ejecución); reclamar con varios trabajadores en paralelo (cada ejecución, una vez); un arrendamiento vencido que se recupera y un "zombi" que no puede escribir; el flujo completo de reintentos (falla, espera, falla, éxito) adelantando el reloj; el apagado ordenado; la cancelación; la API (CRUD, validación, 404, 409, 422, acciones, resumen y serie contra SQL directo, y el SSE recibiendo el aviso de un cambio); el sembrado idempotente; la purga.
+- **Integración (Testcontainers con PostgreSQL 19 y `FakeTimeProvider`):** las migraciones; planear la misma ocurrencia desde varios planificadores a la vez (queda una ejecución); reclamar con varios trabajadores en paralelo (cada ejecución, una vez); un arrendamiento vencido que se recupera y un "zombi" que no puede escribir; el flujo completo de reintentos (falla, espera, falla, éxito) adelantando el reloj; el apagado ordenado; la cancelación; la API (CRUD, validación, 404, 409, 422, acciones, resumen y serie contra SQL directo, y el SSE recibiendo el aviso de un cambio); el sembrado idempotente; la purga.
 - **Frontend (Vitest):** los modelos, el cliente de la API, el servicio de eventos y los componentes.
 - **A mano y automatizado:** el panel con dos trabajadores, matando uno a media ejecución; el navegador en 375 px y en escritorio, en claro y oscuro, sin fallas de contraste, desbordes ni controles sin nombre.
 - **CI (GitHub Actions):** compilar y probar el backend, probar y compilar Angular, y una prueba de humo con todos los contenedores (crear una tarea por la API, ejecutarla y ver su reintento y su éxito).
@@ -453,8 +453,8 @@ Tomadas al planear (se pueden cambiar):
 
 ## 18. Fuentes
 
-- PostgreSQL 18, `SELECT ... FOR UPDATE SKIP LOCKED` (la cláusula de bloqueo): <https://www.postgresql.org/docs/18/sql-select.html#SQL-FOR-UPDATE-SHARE>
-- PostgreSQL 18, `NOTIFY` y `LISTEN`: <https://www.postgresql.org/docs/18/sql-notify.html>
+- PostgreSQL 19, `SELECT ... FOR UPDATE SKIP LOCKED` (la cláusula de bloqueo): <https://www.postgresql.org/docs/19/sql-select.html#SQL-FOR-UPDATE-SHARE>
+- PostgreSQL 19, `NOTIFY` y `LISTEN`: <https://www.postgresql.org/docs/19/sql-notify.html>
 - Cronos (expresiones cron con zonas horarias y horario de verano): <https://github.com/HangfireIO/Cronos>
 - Exponential Backoff And Jitter (AWS Architecture Blog): <https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/>
 - `Retry-After` en RFC 9110: <https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3>
